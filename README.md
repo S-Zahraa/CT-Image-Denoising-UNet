@@ -75,7 +75,7 @@ pip install -r requirements.txt
 Dataset:
 Download from Kaggle:
 import kagglehub
-path = kagglehub.dataset_download("mohamedhanyyy/chest-ctscan-images")
+path = kagglehub.dataset_download("https://www.kaggle.com/datasets/kmader/siim-medical-images/code")
 print("Path to dataset files:", path)
 ```
 
