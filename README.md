@@ -1,105 +1,38 @@
-# Low-Dose CT Image Denoising Using Patch-Based U-Net with Overlapping Reconstruction
+# Low-Dose CT Image Denoising with a Patch-Based U-Net
 
-## Overview
-This project presents a deep learning-based approach for denoising low-dose CT images using a U-Net architecture. The model is trained to reconstruct high-quality CT images from synthetically corrupted inputs, simulating realistic low-dose imaging conditions.
+Denoising of simulated low-dose CT slices with a U-Net trained on 64×64
+overlapping patches, with full-image reconstruction by overlap averaging.
 
-The pipeline is designed to reflect a research-oriented workflow, including data preprocessing, noise simulation, patch-based learning, and full-image reconstruction.
+## Dataset
+CT Medical Images (Kaggle: kmader/siim-medical-images, from The Cancer Imaging
+Archive). [N] TIFF slices, 512×512. Split by image: 80 train / 10 val / 10 test.
+Images are not included in this repo; the notebook downloads them with kagglehub.
 
----
+## Method
+- Min-max normalization; additive Gaussian noise (σ = 0.05), regenerated each epoch
+  during training; random horizontal flips.
+- U-Net (3 levels), loss = MSE + 0.5 × (1 − SSIM), Adam, early stopping on
+  validation loss (best weights restored).
 
-## Problem Statement
-Reducing radiation exposure in CT imaging (low-dose CT) introduces significant noise, which degrades diagnostic quality. The objective of this project is to develop a deep learning model capable of restoring image quality while preserving anatomical structures.
+## Results (10 held-out test images)
+| Metric | Before (Noisy) | After (Denoised) | Improvement |
+|---|---|---|---|
+| PSNR (dB) | 27.01 | 39.06 | +12.05 dB |
+| SSIM | 0.44 | 0.94 | +0.50 |
 
----
-
-## Methodology
-
-### 1. Data Preparation
-- CT images loaded in TIFF format  
-- Min-Max normalization applied to scale intensities to [0, 1]
-
-### 2. Noise Simulation
-- Additive Gaussian noise applied to simulate low-dose CT conditions  
-
-### 3. Patch-Based Learning
-- Images divided into **64×64 patches**
-- **Overlapping patch extraction (50% stride)** used to improve spatial consistency and reduce boundary artifacts  
-
-### 4. Model Architecture
-- U-Net (Encoder–Decoder CNN with skip connections)  
-- Loss Function:
-  - Mean Squared Error (MSE)
-  - Structural Similarity Index (SSIM)
-  - Combined loss for improved perceptual quality  
-
-### 5. Reconstruction
-- Patch-wise predictions aggregated using **overlapping averaging**
-- Full-image reconstruction performed to ensure global consistency  
-
----
-
-## Results
-
-### Visual Results
-
-## Evaluation Metrics
-
-| Metric | Before (Noisy) | After (Denoised) | Improvement | Meaning |
-|--------|----------------|------------------|------------|---------|
-| PSNR (dB) | 26.84 | 39.74 | +12.9 dB | noise drastically reduced |
-| SSIM | 0.40 | 0.95 | +0.55 | structured recovered |
-
----
-![](results/Visual_result_comparison.png)
----
-## Interpretation
-
-- Significant noise reduction is observed, with PSNR improving by approximately 13 dB.
-- Strong structural preservation is achieved, as indicated by the SSIM increase toward 1.
-
-The model demonstrates a clear improvement in image quality and structural fidelity after denoising.
-
-Overall, the model:
-- effectively removes noise from low-dose CT images  
-- preserves important anatomical and structural details  
-- reconstructs high-quality, diagnostically meaningful images  
----
-
-## How to Run
-
-```bash
-git clone https://github.com/your-username/CT-Image-Denoising-U-Net.git  
-cd CT-Image-Denoising-U-Net              
-pip install -r requirements.txt
-
-Dataset:
-Download from Kaggle:
-import kagglehub
-path = kagglehub.dataset_download("https://www.kaggle.com/datasets/kmader/siim-medical-images/code")
-print("Path to dataset files:", path)
-```
-
-Run notebook:
-- Open notebooks/ct_denoising_training.ipynb   
-
-## Key Features
-- Patch-based training and reconstruction
-- Overlapping patch strategy
-- U-Net architecture for medical imaging
-- Full-image reconstruction pipeline
-- Quantitative + visual evaluation
+![example](results/example_denoising.png)
+![curves](results/loss_curve.png)
 
 ## Limitations
-- Used Synthetic Gaussian noise (not real low-dose CT noise)
-- Small dataset (100 Tiff images)
-- 2D slice-based approach
-- No real clinical validation
+- Noise is simulated Gaussian noise added in the image domain, not real low-dose
+  CT noise (which comes from the projection data and is correlated).
+- Small dataset and test set (10 images), one noise level, one run.
+- Slices may come from the same patient across splits.
+- Some fine texture is smoothed out. No comparison with classical filters yet.
 
-## Future Improvements
-- Compare with baseline filters
-- Improve architecture (Attention U-Net/Residual U-Net)
-- Extend to real low-dose CT datasets
-- 3D Volumetric Reconstruction
+## Future work
+Poisson noise in the sinogram domain, dose-shift evaluation, classical baselines
+(Gaussian, median, non-local means), multiple seeds.
 
 ## Author
 
